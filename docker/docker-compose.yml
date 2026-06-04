@@ -1,0 +1,39 @@
+# Reference docker-compose snippet for exposing the IMX477 on CAM1 to a
+# containerised AI app. Copy these volume/device/runtime entries into your
+# own compose file.
+#
+# Tested on JetPack 6.2 (L4T R36.4). The audio group gid is 29 there;
+# different JetPack version may differ — check with `getent group audio`.
+
+services:
+  my-camera-app:
+    image: my-image:latest
+    container_name: my-camera-app
+    restart: unless-stopped
+
+    # ── CUDA / cuDNN / TensorRT passthrough ────────────────────────
+    runtime: nvidia
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: all
+
+    # ── Network ───────────────────────────────────────────────────
+    # host networking is the simplest way to reach the camera AND let the
+    # container's web UI be advertised on the LAN with no NAT.
+    network_mode: host
+
+    # ── Camera devices ────────────────────────────────────────────
+    # /dev/video1 = IMX477 on CAM1 (CAM0 IMX219 would be /dev/video0).
+    devices:
+      - /dev/video1:/dev/video1
+      # Add audio too if your app speaks:
+      # - /dev/snd:/dev/snd
+    # nvarguscamerasrc talks to the host's nvargus daemon over a unix socket:
+    volumes:
+      - /tmp/argus_socket:/tmp/argus_socket
+
+    # ── Capability for camera access ──────────────────────────────
+    # privileged: true is the lazy option that always works. For tighter
+    # security, drop privileged and add the minimum capabilities your
+    # camera + audio devices need.
+    privileged: true

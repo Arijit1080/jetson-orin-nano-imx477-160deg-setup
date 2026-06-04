@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.jpg
+*.png
+*.mp4
+# But keep example calibration JSON + any sample assets we commit on purpose
+!samples/*.json
+!docs/**/*.png
+cam1_calib.json
